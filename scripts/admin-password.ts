@@ -1,4 +1,3 @@
-/// <reference types="node" />
 import { randomBytes, scryptSync } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 

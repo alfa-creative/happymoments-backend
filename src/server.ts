@@ -1,4 +1,3 @@
-/// <reference types="node" />
 /** নিজের কম্পিউটার, Render বা VPS-এ চালানোর জন্য */
 import { serve } from "@hono/node-server";
 import { app } from "./app.js";
