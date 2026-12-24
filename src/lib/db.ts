@@ -1,0 +1,48 @@
+import { MongoClient, type Db } from "mongodb";
+import type { Order, Product, Settings } from "./types.js";
+
+export class NoDatabaseError extends Error {
+  constructor() { super("ডেটাবেজ যুক্ত নেই"); }
+}
+
+type Stored<T> = Omit<T, "id"> & { _id: string };
+export type ProductDoc = Stored<Product>;
+export type OrderDoc = Stored<Order>;
+export type SettingsDoc = Settings & { _id: "main" };
+
+const g = globalThis as unknown as { _hmDb?: Promise<Db> };
+
+async function connect(): Promise<Db> {
+  const client = new MongoClient(process.env.MONGODB_URI!, { maxPoolSize: 10, serverSelectionTimeoutMS: 8000 });
+  await client.connect();
+  const db = client.db(process.env.MONGODB_DB || "happy-moment");
+  await Promise.all([
+    db.collection("products").createIndex({ slug: 1 }, { unique: true }),
+    db.collection("orders").createIndex({ number: 1 }, { unique: true }),
+    db.collection("orders").createIndex({ clientKey: 1 }, { unique: true }),
+    db.collection("orders").createIndex({ createdAt: -1 }),
+    db.collection("limits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch((e) => console.warn("পুরোনো সীমার হিসাব নিজে থেকে মুছবে না:", e.message)),
+  ]);
+  return db;
+}
+
+export function getDb(): Promise<Db> {
+  if (!process.env.MONGODB_URI) throw new NoDatabaseError();
+  g._hmDb ??= connect().catch((e) => { g._hmDb = undefined; throw e; });
+  return g._hmDb;
+}
+export const products = async () => (await getDb()).collection<ProductDoc>("products");
+export const orders = async () => (await getDb()).collection<OrderDoc>("orders");
+export const settingsCol = async () => (await getDb()).collection<SettingsDoc>("settings");
+
+/** একই IP থেকে অতিরিক্ত অনুরোধ আটকায়। সীমার মধ্যে থাকলে true */
+export async function allow(key: string, max: number, seconds: number): Promise<boolean> {
+  const col = (await getDb()).collection<{ _id: string; n: number; expiresAt: Date }>("limits");
+  const slot = Math.floor(Date.now() / 1000 / seconds);
+  const doc = await col.findOneAndUpdate(
+    { _id: `${key}:${slot}` },
+    { $inc: { n: 1 }, $setOnInsert: { expiresAt: new Date((slot + 1) * seconds * 1000) } },
+    { upsert: true, returnDocument: "after" },
+  );
+  return (doc?.n ?? 1) <= max;
+}
