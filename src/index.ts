@@ -1,3 +1,2 @@
-/** Vercel এই ফাইল থেকে চালায় */
-import { app } from "./app.js";
-export default app;
+/** Vercel এখান থেকে বা app.ts থেকে চালায় */
+export { default } from "./app.js";

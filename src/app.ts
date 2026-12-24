@@ -134,3 +134,6 @@ app.onError((e, c) => {
   console.error(e);
   return c.json({ error: "সার্ভারে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।" }, 500);
 });
+
+/** Vercel এই ফাইলকেই শুরুর ফাইল ধরে, তাই default export লাগে */
+export default app;
