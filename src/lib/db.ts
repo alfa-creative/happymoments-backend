@@ -1,4 +1,6 @@
-import { MongoClient, type Db } from "mongodb";
+import { randomUUID } from "node:crypto";
+import { MongoClient, MongoServerError, type Db } from "mongodb";
+import { DEMO_PRODUCTS } from "./seed-data.js";
 import type { Order, Product, Review, Settings } from "./types.js";
 
 export class NoDatabaseError extends Error {
@@ -13,6 +15,16 @@ export type SettingsDoc = Settings & { _id: "main" };
 
 const g = globalThis as unknown as { _hmDb?: Promise<Db> };
 
+/** SEED_DEMO=1 থাকলে নতুন ডেটাবেজে একবারই নমুনা পণ্য বসে; পরে মুছে দিলে আর ফেরে না */
+async function seedOnce(db: Db) {
+  try { await db.collection<{ _id: string; at: Date }>("meta").insertOne({ _id: "seeded", at: new Date() }); } catch (e) {
+    if (e instanceof MongoServerError && e.code === 11000) return;
+    throw e;
+  }
+  await db.collection<ProductDoc>("products").insertMany(DEMO_PRODUCTS.map(({ id: _i, ...p }) => ({ _id: randomUUID(), ...p })));
+  await db.collection<{ _id: string; notice: string }>("settings").updateOne({ _id: "main" }, { $setOnInsert: { notice: "সাইট সাজানোর কাজ চলছে। এখনো অর্ডার পাঠানো শুরু হয়নি।" } }, { upsert: true });
+}
+
 async function connect(): Promise<Db> {
   const client = new MongoClient(process.env.MONGODB_URI!, { maxPoolSize: 10, serverSelectionTimeoutMS: 8000 });
   await client.connect();
@@ -25,6 +37,7 @@ async function connect(): Promise<Db> {
     db.collection("reviews").createIndex({ status: 1, createdAt: -1 }),
     db.collection("limits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch((e) => console.warn("পুরোনো সীমার হিসাব নিজে থেকে মুছবে না:", e.message)),
   ]);
+  if (process.env.SEED_DEMO === "1") await seedOnce(db);
   return db;
 }
 
