@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DISTRICTS, PHONE_RE, normalisePhone, toLatinDigits } from "./shop.js";
-import { ORDER_STATUSES } from "./types.js";
+import { ORDER_STATUSES, REVIEW_STATUSES } from "./types.js";
 
 const phone = z.string().transform(normalisePhone).refine((v) => PHONE_RE.test(v), "মোবাইল নম্বর ১১ সংখ্যার হবে, যেমন 01712345678");
 const money = (label: string) => z.number(`${label} সংখ্যায় লিখুন`).int().min(0).max(100000);
@@ -16,6 +16,12 @@ export const orderSchema = z.object({
   expectedTotal: z.number().int(),
 });
 export const trackSchema = z.object({ number: z.string().transform((s) => toLatinDigits(s).trim().toUpperCase()).pipe(z.string().min(5, "অর্ডার নম্বর লিখুন").max(20)), phone });
+export const reviewSchema = trackSchema.extend({
+  rating: z.number("কত তারা দেবেন, বেছে নিন").int().min(1, "কত তারা দেবেন, বেছে নিন").max(5),
+  name: z.string().trim().min(2, "যে নামে দেখাব, সেটা লিখুন").max(40),
+  text: z.string().trim().min(10, "আরেকটু লিখুন, অন্তত ১০ অক্ষর").max(500),
+});
+export const reviewStatusSchema = z.object({ status: z.enum(REVIEW_STATUSES) });
 export const loginSchema = z.object({ email: z.string().max(200), password: z.string().max(200) });
 export const statusSchema = z.object({ status: z.enum(ORDER_STATUSES) });
 export const uploadSchema = z.object({ kind: z.enum(["image", "print"]), type: z.string().max(60), size: z.number().int().positive() });

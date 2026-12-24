@@ -74,3 +74,10 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
 }
+
+/** pending = অনুমোদনের অপেক্ষায় */
+export const REVIEW_STATUSES = ["pending", "shown", "hidden"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+/** এক অর্ডারে একটাই রিভিউ, তাই id হলো অর্ডারের id */
+export interface Review { id: string; number: string; name: string; district: string; titles: string[]; rating: number; text: string; status: ReviewStatus; createdAt: string }
+export type PublicReview = Omit<Review, "number" | "status">;

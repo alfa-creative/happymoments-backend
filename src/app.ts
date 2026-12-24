@@ -4,10 +4,10 @@ import type { z } from "zod";
 import { authReady, checkLogin, endSession, isAdmin, startSession, validApiKey } from "./lib/auth.js";
 import { NoDatabaseError, allow } from "./lib/db.js";
 import { UPLOAD_RULES, createUpload, hasS3, imageUrl, privateDownload } from "./lib/s3.js";
-import { loginSchema, orderSchema, productSchema, settingsSchema, statusSchema, trackSchema, uploadSchema } from "./lib/schemas.js";
+import { loginSchema, orderSchema, productSchema, reviewSchema, reviewStatusSchema, settingsSchema, statusSchema, trackSchema, uploadSchema } from "./lib/schemas.js";
 import {
-  OrderError, createProduct, deleteProduct, getSettings, isDuplicate, listOrders, listProducts, orderStats, placeOrder,
-  productById, productBySlug, saveSettings, setOrderStatus, toPublic, trackOrder, updateProduct, withUrls,
+  OrderError, addReview, createProduct, deleteProduct, getSettings, hasReview, isDuplicate, listOrders, listProducts, listReviews, orderStats, placeOrder,
+  productById, productBySlug, saveSettings, setOrderStatus, setReviewStatus, shownReviews, toPublic, trackOrder, updateProduct, withUrls,
 } from "./lib/store.js";
 import { ORDER_STATUSES, type OrderStatus } from "./lib/types.js";
 
@@ -55,7 +55,14 @@ app.post("/api/orders/track", async (c) => {
   const o = await trackOrder(number, phone);
   if (!o) throw new HttpError("এই দুটো নম্বর মিলিয়ে কোনো অর্ডার পাওয়া যায়নি। নম্বর দুটো আবার দেখুন।", 404);
   // ঠিকানা ও নাম ইচ্ছা করেই পাঠানো হয় না
-  return c.json({ order: { number: o.number, status: o.status, items: o.items, total: o.total, createdAt: o.createdAt } });
+  return c.json({ order: { number: o.number, status: o.status, items: o.items, total: o.total, createdAt: o.createdAt }, canReview: o.status === "delivered" && !(await hasReview(o.id)) });
+});
+app.get("/api/reviews", async (c) => c.json({ reviews: await shownReviews() }));
+app.post("/api/reviews", async (c) => {
+  const data = await body(c, reviewSchema);
+  await limit(c, "review", 10, 3600, "অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার লিখুন।");
+  await addReview(data);
+  return c.json({});
 });
 
 /* ---------- অ্যাডমিন ---------- */
@@ -106,6 +113,12 @@ app.get("/api/admin/orders", async (c) => {
 app.patch("/api/admin/orders/:id", async (c) => {
   const { status } = await body(c, statusSchema);
   if (!(await setOrderStatus(c.req.param("id"), status))) throw new HttpError("বাতিল বা ফেরত হওয়া অর্ডার আর বদলানো যায় না", 409);
+  return c.json({});
+});
+app.get("/api/admin/reviews", async (c) => c.json({ reviews: await listReviews() }));
+app.patch("/api/admin/reviews/:id", async (c) => {
+  const { status } = await body(c, reviewStatusSchema);
+  if (!(await setReviewStatus(c.req.param("id"), status))) throw new HttpError("রিভিউটি পাওয়া যায়নি", 404);
   return c.json({});
 });
 app.put("/api/admin/settings", async (c) => { await saveSettings(await body(c, settingsSchema)); return c.json({}); });

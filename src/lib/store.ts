@@ -1,10 +1,10 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { MongoServerError } from "mongodb";
-import { orders, products, settingsCol, type OrderDoc, type ProductDoc } from "./db.js";
+import { orders, products, reviews, settingsCol, type OrderDoc, type ProductDoc } from "./db.js";
 import { deliveryFee, priceCart } from "./pricing.js";
 import { imageUrl } from "./s3.js";
 import { DEFAULT_SETTINGS } from "./shop.js";
-import type { Order, OrderItem, OrderStatus, Product, PublicProduct, Settings } from "./types.js";
+import type { Order, OrderItem, OrderStatus, Product, PublicProduct, PublicReview, Review, ReviewStatus, Settings } from "./types.js";
 
 const out = <T extends { _id: string }>({ _id, ...rest }: T) => ({ id: _id, ...rest });
 
@@ -142,4 +142,24 @@ export async function setOrderStatus(id: string, status: OrderStatus): Promise<b
   if (CLOSED.includes(status)) await restock(before.items);
   return true;
 }
+
+/* ---------- রিভিউ ---------- */
+/** শুধু ডেলিভারি হওয়া অর্ডারের ক্রেতা লিখতে পারেন, একবার। অনুমোদনের আগে সাইটে ওঠে না। */
+export async function addReview(input: { number: string; phone: string; rating: number; name: string; text: string }) {
+  const o = await (await orders()).findOne({ number: input.number, phone: input.phone });
+  if (!o) throw new OrderError("এই দুটো নম্বর মিলিয়ে কোনো অর্ডার পাওয়া যায়নি।");
+  if (o.status !== "delivered") throw new OrderError("বই হাতে পাওয়ার পর রিভিউ লেখা যাবে।");
+  try {
+    await (await reviews()).insertOne({ _id: o._id, number: o.number, name: input.name, district: o.district, titles: o.items.map((i) => i.title), rating: input.rating, text: input.text, status: "pending", createdAt: new Date().toISOString() });
+  } catch (e) { throw isDuplicate(e) ? new OrderError("এই অর্ডারের রিভিউ আগেই পেয়েছি, ধন্যবাদ।") : e; }
+}
+export const hasReview = async (orderId: string) => (await (await reviews()).countDocuments({ _id: orderId }, { limit: 1 })) > 0;
+export async function shownReviews(): Promise<PublicReview[]> {
+  const rows = await (await reviews()).find({ status: "shown" }).sort({ createdAt: -1 }).limit(9).toArray();
+  return rows.map((r) => { const { number: _n, status: _s, ...rest } = out(r); return rest; });
+}
+export async function listReviews(): Promise<Review[]> {
+  return (await (await reviews()).find().sort({ createdAt: -1 }).limit(300).toArray()).map(out) as Review[];
+}
+export const setReviewStatus = async (id: string, status: ReviewStatus) => (await (await reviews()).updateOne({ _id: id }, { $set: { status } })).matchedCount === 1;
 export type { ProductDoc };

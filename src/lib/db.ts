@@ -1,5 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
-import type { Order, Product, Settings } from "./types.js";
+import type { Order, Product, Review, Settings } from "./types.js";
 
 export class NoDatabaseError extends Error {
   constructor() { super("ডেটাবেজ যুক্ত নেই"); }
@@ -8,6 +8,7 @@ export class NoDatabaseError extends Error {
 type Stored<T> = Omit<T, "id"> & { _id: string };
 export type ProductDoc = Stored<Product>;
 export type OrderDoc = Stored<Order>;
+export type ReviewDoc = Stored<Review>;
 export type SettingsDoc = Settings & { _id: "main" };
 
 const g = globalThis as unknown as { _hmDb?: Promise<Db> };
@@ -21,6 +22,7 @@ async function connect(): Promise<Db> {
     db.collection("orders").createIndex({ number: 1 }, { unique: true }),
     db.collection("orders").createIndex({ clientKey: 1 }, { unique: true }),
     db.collection("orders").createIndex({ createdAt: -1 }),
+    db.collection("reviews").createIndex({ status: 1, createdAt: -1 }),
     db.collection("limits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch((e) => console.warn("পুরোনো সীমার হিসাব নিজে থেকে মুছবে না:", e.message)),
   ]);
   return db;
@@ -33,6 +35,7 @@ export function getDb(): Promise<Db> {
 }
 export const products = async () => (await getDb()).collection<ProductDoc>("products");
 export const orders = async () => (await getDb()).collection<OrderDoc>("orders");
+export const reviews = async () => (await getDb()).collection<ReviewDoc>("reviews");
 export const settingsCol = async () => (await getDb()).collection<SettingsDoc>("settings");
 
 /** একই IP থেকে অতিরিক্ত অনুরোধ আটকায়। সীমার মধ্যে থাকলে true */
