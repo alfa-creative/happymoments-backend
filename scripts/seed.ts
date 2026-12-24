@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { randomUUID } from "node:crypto";
 import { MongoClient } from "mongodb";
 import { DEMO_PRODUCTS } from "../src/lib/seed-data.js";
