@@ -13,7 +13,7 @@ export interface Product {
   stock: number;
   /** স্টক শেষ হলেও প্রি-অর্ডার নেওয়া যাবে কি না */
   preorder: boolean;
-  /** "যেকোনো ২টি / ৩টি" অফারে ধরা হবে কি না */
+  /** "যেকোনো 2টি / 3টি" অফারে ধরা হবে কি না */
   bundle: boolean;
   featured: boolean;
   published: boolean;

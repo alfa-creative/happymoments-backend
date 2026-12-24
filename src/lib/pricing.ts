@@ -2,7 +2,7 @@ import type { Settings } from "./types.js";
 
 export interface PriceLine { price: number; qty: number; bundle: boolean }
 
-/** অফারের বই যতগুলো, তার মধ্যে আগে ৩টির সেট, তারপর ২টির সেট ধরা হয়। */
+/** অফারের বই যতগুলো, তার মধ্যে আগে 3টির সেট, তারপর 2টির সেট ধরা হয়। */
 export function bundleSaving(count: number, s: Pick<Settings, "saveTwo" | "saveThree">): number {
   let best = 0;
   for (let threes = 0; threes * 3 <= count; threes++) {

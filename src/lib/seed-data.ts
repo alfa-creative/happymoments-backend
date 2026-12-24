@@ -25,14 +25,14 @@ const rows: Row[] = [
   ["olosh-biral", "অলস বিড়াল", "Lazy Cats", "adult", "cushionCat", "#DDE3F2", "ঘুমকাতুরে বিড়ালদের আরামের বই"],
 ];
 
-const agesFor: Record<Category, string> = { toddler: "২–৫ বছর", kids: "৫–৮ বছর", activity: "৪–৮ বছর", adult: "বড়দের জন্য", toys: "বাচ্চাদের জন্য", colors: "সবার জন্য" };
+const agesFor: Record<Category, string> = { toddler: "2–5 years", kids: "5–8 years", activity: "4–8 years", adult: "For grown-ups", toys: "For kids", colors: "For everyone" };
 
 type Toy = [slug: string, title: string, titleEn: string, motif: string, tint: string, ages: string, price: number, summary: string, material: string, contents: string, safety: string];
 const toys: Toy[] = [
-  ["kather-block", "কাঠের বর্ণ ব্লক", "Alphabet Blocks", "blocks", "#FFE59A", "৩ বছর থেকে", 650, "সাজিয়ে টাওয়ার, মিলিয়ে শব্দ", "কাঠ", "২০টি ব্লক, একটি কাপড়ের থলে", "খেলার সময় বড় কেউ পাশে থাকুন।"],
-  ["jigsaw-hati", "হাতির জিগস পাজল", "Elephant Jigsaw", "puzzle", "#BFE3FF", "৪–৮ বছর", 450, "২৪ টুকরো মিলিয়ে একটা হাতি", "মোটা বোর্ড", "২৪টি টুকরো, একটি নমুনা ছবি", "ছোট টুকরো আছে, ৩ বছরের কম বয়সীদের দেবেন না।"],
-  ["ring-tower", "রঙিন রিং টাওয়ার", "Ring Tower", "rings", "#FFD3E6", "২–৪ বছর", 550, "বড় থেকে ছোট, একটার ওপর একটা", "কাঠ", "৫টি রিং, একটি স্ট্যান্ড", "খেলার সময় বড় কেউ পাশে থাকুন।"],
-  ["craft-kit", "কাগজের ক্রাফট কিট", "Paper Craft Kit", "craft", "#BFE8CF", "৫–৮ বছর", 390, "কাটো, জোড়ো, নিজের খেলনা বানাও", "রঙিন কাগজ", "৩০টি কাগজ, আঠা, নকশার বই", "কাঁচি ব্যবহারের সময় বড় কেউ পাশে থাকুন।"],
+  ["kather-block", "কাঠের বর্ণ ব্লক", "Alphabet Blocks", "blocks", "#FFE59A", "3+ years", 650, "সাজিয়ে টাওয়ার, মিলিয়ে শব্দ", "কাঠ", "20টি ব্লক, একটি কাপড়ের থলে", "খেলার সময় বড় কেউ পাশে থাকুন।"],
+  ["jigsaw-hati", "হাতির জিগস পাজল", "Elephant Jigsaw", "puzzle", "#BFE3FF", "4–8 years", 450, "24 টুকরো মিলিয়ে একটা হাতি", "মোটা বোর্ড", "24টি টুকরো, একটি নমুনা ছবি", "ছোট টুকরো আছে, 3 বছরের কম বয়সীদের দেবেন না।"],
+  ["ring-tower", "রঙিন রিং টাওয়ার", "Ring Tower", "rings", "#FFD3E6", "2–4 years", 550, "বড় থেকে ছোট, একটার ওপর একটা", "কাঠ", "5টি রিং, একটি স্ট্যান্ড", "খেলার সময় বড় কেউ পাশে থাকুন।"],
+  ["craft-kit", "কাগজের ক্রাফট কিট", "Paper Craft Kit", "craft", "#BFE8CF", "5–8 years", 390, "কাটো, জোড়ো, নিজের খেলনা বানাও", "রঙিন কাগজ", "30টি কাগজ, আঠা, নকশার বই", "কাঁচি ব্যবহারের সময় বড় কেউ পাশে থাকুন।"],
 ];
 
 /** নমুনা ডেটা। আসল বই, দাম, পৃষ্ঠা ও কাগজের তথ্য অ্যাডমিন প্যানেল থেকে বসান। */
@@ -41,16 +41,16 @@ export const DEMO_PRODUCTS: Product[] = [
     id: `demo-${i + 1}`, slug, title, titleEn, category, ages: agesFor[category], summary,
     description: `${summary}। প্রতিটি পাতার এক পিঠে ছবি, তাই এক পাতার রং অন্য পাতার ছবি নষ্ট করে না।`,
     price: 499, stock: featured ? 20 : 5, preorder: true, bundle: true, featured: !!featured, published: true,
-    pages: 64, size: "৮.৫ × ৮.৫ ইঞ্চি", paper: "১২০ GSM", contents: "", safety: "", motif, tint, images: [], createdAt: new Date(Date.UTC(2026, 11, 24, 0, 60 - i)).toISOString(),
+    pages: 64, size: "8.5 × 8.5 inch", paper: "120 GSM", contents: "", safety: "", motif, tint, images: [], createdAt: new Date(Date.UTC(2026, 11, 24, 0, 60 - i)).toISOString(),
   })),
   ...toys.map(([slug, title, titleEn, motif, tint, ages, price, summary, paper, contents, safety], i): Product => ({
     id: `demo-toy-${i + 1}`, slug, title, titleEn, category: "toys", ages, summary, description: `${summary}।`, price, stock: 5, preorder: false, bundle: false, featured: false, published: true,
     pages: 0, size: "", paper, contents, safety, motif, tint, images: [], createdAt: new Date(Date.UTC(2026, 11, 23, 12, 30 - i)).toISOString(),
   })),
   {
-    id: "demo-21", slug: "brush-pen-14", title: "ব্রাশ পেন, ১৪ রং", titleEn: "Brush Pen Set", category: "colors", ages: "সবার জন্য",
-    summary: "নরম মাথার ব্রাশ পেন, বইয়ের সাথে মানানসই", description: "নরম মাথার ১৪ রঙের ব্রাশ পেন সেট। মোটা আর চিকন, দুই রকম দাগই টানা যায়।",
-    price: 340, stock: 10, preorder: false, bundle: false, featured: false, published: true, pages: 0, size: "", paper: "", contents: "১৪টি ব্রাশ পেন", safety: "",
+    id: "demo-21", slug: "brush-pen-14", title: "ব্রাশ পেন, 14 রং", titleEn: "Brush Pen Set", category: "colors", ages: "For everyone",
+    summary: "নরম মাথার ব্রাশ পেন, বইয়ের সাথে মানানসই", description: "নরম মাথার 14 রঙের ব্রাশ পেন সেট। মোটা আর চিকন, দুই রকম দাগই টানা যায়।",
+    price: 340, stock: 10, preorder: false, bundle: false, featured: false, published: true, pages: 0, size: "", paper: "", contents: "14টি ব্রাশ পেন", safety: "",
     motif: "pens", tint: "#BFE8CF", images: [], createdAt: new Date(Date.UTC(2026, 11, 23)).toISOString(),
   },
 ];

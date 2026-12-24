@@ -51,7 +51,7 @@ app.post("/api/orders", async (c) => {
 });
 app.post("/api/orders/track", async (c) => {
   const { number, phone } = await body(c, trackSchema);
-  await limit(c, "track", 20, 600, "অনেকবার খোঁজা হয়েছে। ১০ মিনিট পরে চেষ্টা করুন।");
+  await limit(c, "track", 20, 600, "অনেকবার খোঁজা হয়েছে। 10 মিনিট পরে চেষ্টা করুন।");
   const o = await trackOrder(number, phone);
   if (!o) throw new HttpError("এই দুটো নম্বর মিলিয়ে কোনো অর্ডার পাওয়া যায়নি। নম্বর দুটো আবার দেখুন।", 404);
   // ঠিকানা ও নাম ইচ্ছা করেই পাঠানো হয় না
@@ -69,7 +69,7 @@ app.post("/api/reviews", async (c) => {
 app.post("/api/admin/login", async (c) => {
   if (!authReady()) throw new HttpError("backend-এ ADMIN_EMAIL, ADMIN_PASSWORD_HASH ও SESSION_SECRET আগে বসান।", 503);
   const { email, password } = await body(c, loginSchema);
-  await limit(c, "login", 10, 900, "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।");
+  await limit(c, "login", 10, 900, "অনেকবার চেষ্টা হয়েছে। 15 মিনিট পরে আবার চেষ্টা করুন।");
   if (!checkLogin(email, password)) throw new HttpError("ইমেইল বা পাসওয়ার্ড মেলেনি", 401);
   await startSession(c);
   return c.json({});
@@ -132,7 +132,7 @@ app.post("/api/admin/upload", async (c) => {
   const { url, key } = await createUpload(kind, type, size);
   return c.json({ url, key, publicUrl: kind === "image" ? imageUrl(key) : null });
 });
-/** ছাপার PDF নামানোর ৫ মিনিটের লিংক */
+/** ছাপার PDF নামানোর 5 মিনিটের লিংক */
 app.get("/api/admin/file", async (c) => {
   const p = await productById(c.req.query("product") || "");
   if (!p?.printFile || !hasS3()) throw new HttpError("ছাপার ফাইল নেই", 404);

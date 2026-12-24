@@ -5,7 +5,7 @@ import { bundleSaving, deliveryFee, priceCart } from "./pricing.js";
 const s = { saveTwo: 99, saveThree: 207, localDistricts: ["সিলেট"], localDelivery: 80, otherDelivery: 130 };
 const book = (qty: number) => [{ price: 499, qty, bundle: true }];
 
-test("১, ২, ৩ বইয়ের দাম", () => {
+test("1, 2, 3 বইয়ের দাম", () => {
   assert.equal(priceCart(book(1), s).total, 499);
   assert.equal(priceCart(book(2), s).total, 899);
   assert.equal(priceCart(book(3), s).total, 1290);
