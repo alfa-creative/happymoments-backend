@@ -51,4 +51,5 @@ export const settingsSchema = z.object({
   saveTwo: money("ছাড়"), saveThree: money("ছাড়"),
   phone: z.string().trim().max(20), whatsapp: z.string().trim().max(20), facebook: link,
   email: z.string().trim().max(120), address: z.string().trim().max(200), notice: z.string().trim().max(160),
+  video: link, gallery: z.array(z.string().regex(/^public\/products\/[\w-]+\.(jpg|png|webp)$/)).max(24),
 });

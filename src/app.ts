@@ -7,7 +7,7 @@ import { UPLOAD_RULES, createUpload, hasS3, imageUrl, privateDownload } from "./
 import { loginSchema, orderSchema, productSchema, reviewSchema, reviewStatusSchema, settingsSchema, statusSchema, trackSchema, uploadSchema } from "./lib/schemas.js";
 import {
   OrderError, addReview, createProduct, deleteProduct, getSettings, hasReview, isDuplicate, listOrders, listProducts, listReviews, orderStats, placeOrder,
-  productById, productBySlug, saveSettings, setOrderStatus, setReviewStatus, shownReviews, toPublic, trackOrder, updateProduct, withUrls,
+  productById, productBySlug, saveSettings, setOrderStatus, setReviewStatus, shownReviews, soldCounts, toPublic, trackOrder, updateProduct, withUrls,
 } from "./lib/store.js";
 import { ORDER_STATUSES, type OrderStatus } from "./lib/types.js";
 
@@ -36,7 +36,10 @@ app.use("/api/*", async (c, next) => {
 });
 
 /* ---------- দোকান ---------- */
-app.get("/api/products", async (c) => c.json({ products: (await listProducts()).map(toPublic) }));
+app.get("/api/products", async (c) => {
+  const [list, sold] = await Promise.all([listProducts(), soldCounts()]);
+  return c.json({ products: list.map((p) => toPublic(p, sold.get(p.id))) });
+});
 app.get("/api/products/:slug", async (c) => {
   const p = await productBySlug(c.req.param("slug"));
   if (!p) throw new HttpError("পণ্যটি পাওয়া যায়নি", 404);

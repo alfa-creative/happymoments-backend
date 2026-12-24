@@ -36,7 +36,7 @@ export interface Product {
 }
 
 /** ব্রাউজারে পাঠানোর জন্য; গোপন ফাইলের key বাদ */
-export type PublicProduct = Omit<Product, "printFile" | "images" | "published" | "createdAt"> & { imageUrls: string[] };
+export type PublicProduct = Omit<Product, "printFile" | "images" | "published"> & { imageUrls: string[]; /** বাতিল বা ফেরত বাদে মোট বিক্রি */ sold: number };
 
 export interface Settings {
   localDistricts: string[];
@@ -50,6 +50,11 @@ export interface Settings {
   email: string;
   address: string;
   notice: string;
+  /** হোম পাতার ভিডিও: YouTube বা .mp4-এর https লিংক */
+  video: string;
+  /** Cozy Moments-এর ছবি, S3 key */
+  gallery: string[];
+  galleryUrls?: string[];
 }
 
 export const ORDER_STATUSES = ["new", "confirmed", "shipped", "delivered", "cancelled", "returned"] as const;

@@ -10,9 +10,16 @@ const out = <T extends { _id: string }>({ _id, ...rest }: T) => ({ id: _id, ...r
 
 const asProduct = (d: ProductDoc): Product => ({ ...out(d), images: d.images ?? [], contents: d.contents ?? "", safety: d.safety ?? "" });
 
-export function toPublic(p: Product): PublicProduct {
-  const { printFile: _f, images, published: _p, createdAt: _c, ...rest } = p;
-  return { ...rest, imageUrls: images.map(imageUrl) };
+export function toPublic(p: Product, sold = 0): PublicProduct {
+  const { printFile: _f, images, published: _p, ...rest } = p;
+  return { ...rest, imageUrls: images.map(imageUrl), sold };
+}
+/** Best Seller আসল অর্ডার গুনে ঠিক হয় */
+export async function soldCounts(): Promise<Map<string, number>> {
+  const rows = await (await orders()).aggregate<{ _id: string; n: number }>([
+    { $match: { status: { $nin: ["cancelled", "returned"] } } }, { $unwind: "$items" }, { $group: { _id: "$items.productId", n: { $sum: "$items.qty" } } },
+  ]).toArray();
+  return new Map(rows.map((r) => [r._id, r.n]));
 }
 
 /* ---------- বই ---------- */
@@ -47,9 +54,10 @@ export const isDuplicate = (e: unknown) => e instanceof MongoServerError && e.co
 /* ---------- সেটিংস ---------- */
 export async function getSettings(): Promise<Settings> {
   const row = await (await settingsCol()).findOne({ _id: "main" });
-  if (!row) return DEFAULT_SETTINGS;
+  if (!row) return { ...DEFAULT_SETTINGS, galleryUrls: [] };
   const { _id, ...rest } = row;
-  return { ...DEFAULT_SETTINGS, ...rest };
+  const s = { ...DEFAULT_SETTINGS, ...rest };
+  return { ...s, galleryUrls: s.gallery.map(imageUrl) };
 }
 export async function saveSettings(s: Settings) {
   await (await settingsCol()).updateOne({ _id: "main" }, { $set: s }, { upsert: true });
